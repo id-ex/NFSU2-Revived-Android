@@ -36,7 +36,7 @@ final class Tr {
 
     static {
         // Main screen
-        ru("Need for Speed: Underground 2 · Recompiled", "Need for Speed: Underground 2 · рекомпиляция");
+        ru("Need for Speed: Underground 2 · Recompiled", "Need for Speed: Underground 2 · порт mininxd · русская версия id-ex");
         ru("GAME FILES", "ФАЙЛЫ ИГРЫ");
         ru("Choose Game Folder", "Выбрать папку игры");
         ru("Change Game Folder", "Сменить папку игры");

@@ -34,7 +34,7 @@ jobs:
             if gh release view "$tag" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
               state="Русская сборка уже есть."
             else
-              state="Нужно перенести перевод и собрать русскую версию."
+              state="Русская сборка готовится автоматически на g50."
             fi
             curl -fsS --retry 3 \
               -H "Title: NFSU2 Revived $tag ($channel)" \

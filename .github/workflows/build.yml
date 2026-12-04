@@ -229,7 +229,9 @@ jobs:
             # Russian build of the upstream release with the same tag: same notes, same beta/stable channel.
             PRE=""
             case "$TAG" in *[Bb]eta*|*[Aa]lpha*|*[Rr][Cc]*|*[Pp]re*) PRE="--prerelease" ;; esac
-            { echo "Русская версия интерфейса. Оригинал: https://github.com/mininxd/NFSU2-Revived-Android/releases/tag/$TAG"; echo
-              gh release view "$TAG" -R mininxd/NFSU2-Revived-Android --json body -q .body 2>/dev/null || true; } > notes.md
+            # release-notes/<tag>.md is the translated changelog; without it, upstream's notes as is.
+            { echo "Русская версия [NFSU2 Revived](https://github.com/mininxd/NFSU2-Revived-Android) — форк проекта mininxd с переведённым интерфейсом. Оригинальный релиз: https://github.com/mininxd/NFSU2-Revived-Android/releases/tag/$TAG"; echo
+              if [ -s "release-notes/$TAG.md" ]; then cat "release-notes/$TAG.md"
+              else gh release view "$TAG" -R mininxd/NFSU2-Revived-Android --json body -q .body 2>/dev/null || true; fi; } > notes.md
             gh release create "$TAG" "$APK" --title "NFSU2 Revived $TAG (RU)" --notes-file notes.md $PRE
           fi

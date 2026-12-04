@@ -158,7 +158,7 @@ public final class LauncherActivity extends Activity {
         ReleaseUpdates.releaseNotes(this, version, notes -> {
             if (!dialog.isShowing()) return;
             // In the app, skip the download/install preamble of the release page.
-            int start = notes == null ? -1 : Math.max(notes.indexOf("What's new"), notes.indexOf("Novedades"));
+            int start = notes == null ? -1 : Math.max(Math.max(notes.indexOf("What's new"), notes.indexOf("Novedades")), notes.indexOf("Что нового"));
             if (start > 0) notes = notes.substring(start);
             dialog.setMessage(notes != null ? notes
                     : Tr.t("Could not load what's new (offline or not published yet). You can view them on GitHub."));
