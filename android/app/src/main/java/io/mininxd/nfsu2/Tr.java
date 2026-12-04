@@ -272,7 +272,7 @@ final class Tr {
         ru("Invert steering direction", "Инвертировать направление");
         ru("Sensitivity: %s×", "Чувствительность: %s×");
         ru("Hold the device in your playing position when applying. Tilting steers left/right; pedals remain on screen.",
-                "При применении держите устройство так, как играете. Наклоном — поворот влево/вправо, педали остаются на экране.");
+                "При применении держите устройство так, как играете. Поворачивайте наклоном влево-вправо, педали остаются на экране.");
         ru("Apply and calibrate", "Применить и откалибровать");
 
         // Touch controls
