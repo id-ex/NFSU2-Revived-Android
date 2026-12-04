@@ -266,13 +266,13 @@ final class Tr {
         ru("Replace current name", "Заменить текущее имя");
         ru("Up to 40 characters: letters, numbers and . , - _ @ + ! # $ % & * ( ) = ? / ; :",
                 "До 40 символов: латинские буквы, цифры и . , - _ @ + ! # $ % & * ( ) = ? / ; :");
-        ru("Tilt Steering", "Руление наклоном");
+        ru("Tilt Steering", "Управление наклоном");
         ru("This device does not have an accelerometer", "На этом устройстве нет акселерометра");
-        ru("Steer by tilting device", "Рулить наклоном устройства");
+        ru("Steer by tilting device", "Управлять наклоном устройства");
         ru("Invert steering direction", "Инвертировать направление");
         ru("Sensitivity: %s×", "Чувствительность: %s×");
         ru("Hold the device in your playing position when applying. Tilting steers left/right; pedals remain on screen.",
-                "При применении держите устройство так, как играете. Наклон рулит влево/вправо, педали остаются на экране.");
+                "При применении держите устройство так, как играете. Наклоном — поворот влево/вправо, педали остаются на экране.");
         ru("Apply and calibrate", "Применить и откалибровать");
 
         // Touch controls
@@ -300,14 +300,14 @@ final class Tr {
         ru("Control Options", "Настройки управления");
         ru("Touch Button Size (%s)", "Размер кнопок (%s)");
         ru("Touch Button Opacity (%d%%)", "Прозрачность кнопок (%d%%)");
-        ru("Steering: Buttons / Thumb stick", "Руление: кнопки / стик");
-        ru("Tilt steering", "Руление наклоном");
+        ru("Steering: Buttons / Thumb stick", "Управление: кнопки / стик");
+        ru("Tilt steering", "Управление наклоном");
         ru("FPS limit", "Лимит FPS");
         ru("Show Touch Buttons", "Показать сенсорные кнопки");
         ru("Hide Touch Buttons", "Скрыть сенсорные кнопки");
         ru("Save layout preset", "Сохранить раскладку");
         ru("Load layout preset", "Загрузить раскладку");
-        ru("Steering Mode", "Способ руления");
+        ru("Steering Mode", "Способ управления");
         ru("Buttons (◀ ▶ arrows)", "Кнопки (стрелки ◀ ▶)");
         ru("Thumb stick (Analog stick)", "Стик (аналоговый)");
         ru("Save driving layout", "Сохранить раскладку для езды");
