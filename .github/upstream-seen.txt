@@ -12,3 +12,4 @@ v0.15.25.beta7
 v0.15.25.beta6
 v0.15.25.beta5
 v0.15.25.beta4
+v1.1.beta1
