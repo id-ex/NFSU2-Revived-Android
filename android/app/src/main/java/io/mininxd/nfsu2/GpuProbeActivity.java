@@ -54,9 +54,9 @@ public final class GpuProbeActivity extends Activity {
 
         TextView status = new TextView(this);
         if ("opengl".equalsIgnoreCase(effectiveBackend)) {
-            status.setText("Checking GPU & OpenGL ES driver…");
+            status.setText(Tr.t("Checking GPU & OpenGL ES driver…"));
         } else {
-            status.setText("Checking GPU & Vulkan driver…");
+            status.setText(Tr.t("Checking GPU & Vulkan driver…"));
         }
         status.setTextColor(0xFFFFFFFF); status.setTextSize(18);
         status.setGravity(android.view.Gravity.CENTER); status.setBackgroundColor(0xFF0B0F14);

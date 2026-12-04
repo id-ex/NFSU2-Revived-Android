@@ -146,10 +146,10 @@ public final class LauncherActivity extends Activity {
     /** First launch after an update: the installed version's release notes from GitHub. */
     private void showWhatsNew(String version) {
         AlertDialog dialog = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Updated to version " + version + "!")
-                .setMessage("Loading what's new…")
-                .setPositiveButton("OK", (d, which) -> ReleaseUpdates.whatsNewSeen(this))
-                .setNeutralButton("View on GitHub", (d, which) -> {
+                .setTitle(Tr.f("Updated to version %s!", version))
+                .setMessage(Tr.t("Loading what's new…"))
+                .setPositiveButton(Tr.t("OK"), (d, which) -> ReleaseUpdates.whatsNewSeen(this))
+                .setNeutralButton(Tr.t("View on GitHub"), (d, which) -> {
                     ReleaseUpdates.whatsNewSeen(this);
                     openUrl(Uri.parse("https://github.com/mininxd/NFSU2-Revived-Android/releases/tag/v" + Uri.encode(version)));
                 })
@@ -161,7 +161,7 @@ public final class LauncherActivity extends Activity {
             int start = notes == null ? -1 : Math.max(notes.indexOf("What's new"), notes.indexOf("Novedades"));
             if (start > 0) notes = notes.substring(start);
             dialog.setMessage(notes != null ? notes
-                    : "Could not load what's new (offline or not published yet). You can view them on GitHub.");
+                    : Tr.t("Could not load what's new (offline or not published yet). You can view them on GitHub."));
         });
     }
 
@@ -311,12 +311,12 @@ public final class LauncherActivity extends Activity {
         }
         boolean ready = exe && !languages().isEmpty();
         String displayPath = root != null ? root.getAbsolutePath() : "";
-        status.setText(ready ? displayPath : (!displayPath.isEmpty() ? (!exe ? "SPEED2.EXE not found in " + displayPath : displayPath) : ""));
+        status.setText(ready ? displayPath : (!displayPath.isEmpty() ? (!exe ? Tr.f("SPEED2.EXE not found in %s", displayPath) : displayPath) : ""));
         status.setVisibility(ready || (!displayPath.isEmpty() && !exe) ? View.VISIBLE : View.GONE);
         play.setEnabled(ready);
         play.setAlpha(ready ? 1f : .45f);
         access.setVisibility(allowed ? View.GONE : View.VISIBLE);
-        chooseLocation.setText(ready ? "Change Game Folder" : "Choose Game Folder");
+        chooseLocation.setText(Tr.t(ready ? "Change Game Folder" : "Choose Game Folder"));
         chooseLocation.setVisibility(allowed ? View.VISIBLE : View.GONE);
 
         String dlUrl = getGamefilesUrl();
@@ -324,7 +324,7 @@ public final class LauncherActivity extends Activity {
         boolean canInstall = allowed && !ready && (dlUrl != null || localCacheZip.isFile());
         downloadFiles.setVisibility(canInstall ? View.VISIBLE : View.GONE);
         if (canInstall) {
-            downloadFiles.setText(localCacheZip.isFile() ? "Install Game Data (Found in /sdcard/cache)" : "Download & Install Game Data");
+            downloadFiles.setText(Tr.t(localCacheZip.isFile() ? "Install Game Data (Found in /sdcard/cache)" : "Download & Install Game Data"));
         }
 
         updatePresetButtons(GameOptions.prefs(this).getString("active_preset", "original"));
@@ -346,7 +346,7 @@ public final class LauncherActivity extends Activity {
         try {
             String[] list = getAssets().list("gamefiles");
             if (list != null && list.length > 0) {
-                runOnUiThread(() -> status.setText("Extracting bundled game files..."));
+                runOnUiThread(() -> status.setText(Tr.t("Extracting bundled game files...")));
                 if (!root.exists()) root.mkdirs();
                 copyAssetFolder(getAssets(), "gamefiles", root);
             }
@@ -385,7 +385,7 @@ public final class LauncherActivity extends Activity {
                 File targetZip = localCacheZip;
                 if (!targetZip.isFile()) {
                     if (url == null) throw new RuntimeException("No download URL or cache zip found");
-                    main.post(() -> status.setText("Connecting to download game files..."));
+                    main.post(() -> status.setText(Tr.t("Connecting to download game files...")));
                     File cacheDir = new File(Environment.getExternalStorageDirectory(), "cache");
                     if (!cacheDir.exists()) cacheDir.mkdirs();
                     targetZip = new File(cacheDir, "NFSU2_GameFiles.zip");
@@ -410,9 +410,9 @@ public final class LauncherActivity extends Activity {
                                 main.post(() -> {
                                     if (t > 0) {
                                         int pct = (int) (((long) d * 100) / t);
-                                        status.setText("Downloading: " + pct + "% (" + (d / (1024 * 1024)) + "/" + (t / (1024 * 1024)) + " MB)");
+                                        status.setText(Tr.f("Downloading: %d%% (%d/%d MB)", pct, d / (1024 * 1024), t / (1024 * 1024)));
                                     } else {
-                                        status.setText("Downloading: " + (d / (1024 * 1024)) + " MB");
+                                        status.setText(Tr.f("Downloading: %d MB", d / (1024 * 1024)));
                                     }
                                 });
                             }
@@ -420,18 +420,18 @@ public final class LauncherActivity extends Activity {
                     }
                 }
 
-                main.post(() -> status.setText("Extracting game files to internal storage..."));
+                main.post(() -> status.setText(Tr.t("Extracting game files to internal storage...")));
                 File destDir = Environment.getExternalStorageDirectory();
                 extractZip(targetZip, destDir);
 
                 main.post(() -> {
-                    status.setText("Game files installed successfully!");
+                    status.setText(Tr.t("Game files installed successfully!"));
                     refresh();
                 });
             } catch (Exception e) {
                 android.util.Log.e("NFSU2", "Failed to download or install game data", e);
                 main.post(() -> {
-                    status.setText("Installation error: " + e.getMessage());
+                    status.setText(Tr.f("Installation error: %s", e.getMessage()));
                     downloadFiles.setEnabled(true);
                     downloadFiles.setAlpha(1.0f);
                 });
@@ -534,7 +534,7 @@ public final class LauncherActivity extends Activity {
         // optionsList.addView(optionRow("Crew Name", GameOptions.roamCrew(this).isEmpty() ? "None" : GameOptions.roamCrew(this), this::chooseRoamCrew));
         optionsList.addView(optionRow("Update Channel", updateChannelLabel(), this::chooseUpdateChannel));
         optionsList.addView(optionRow("Check for updates",
-                checkingUpdates ? "Checking GitHub (" + updateChannelLabel() + ")…" : "Version " + ReleaseUpdates.installed(this), () -> checkUpdates(true)));
+                checkingUpdates ? Tr.f("Checking GitHub (%s)…", Tr.t(updateChannelLabel())) : Tr.f("Version %s", ReleaseUpdates.installed(this)), () -> checkUpdates(true)));
         optionsList.addView(optionRow("Report an issue", "GitHub issue / diagnostic ZIP", () -> showReportDialog(null)));
     }
 
@@ -543,9 +543,9 @@ public final class LauncherActivity extends Activity {
         int roam = AdhocRoamClient.getInstance().getTotalRoamPlayers();
         int total = AdhocRoamClient.getInstance().getTotalServerPlayers();
         if (roam > 0) {
-            return server + " (" + roam + " roaming)";
+            return server + Tr.f(" (%d roaming)", roam);
         } else if (total > 0) {
-            return server + " (" + total + " online)";
+            return server + Tr.f(" (%d online)", total);
         }
         return server;
     }
@@ -589,7 +589,7 @@ public final class LauncherActivity extends Activity {
         if (found.isEmpty()) {
             File root = gameRoot(this);
             String langPath = root != null ? (root.getAbsolutePath() + "/LANGUAGES") : "internal storage/nfsu2/LANGUAGES";
-            message("Language", "No languages found in " + langPath + ".");
+            message("Language", Tr.f("No languages found in %s.", langPath));
             return;
         }
         String[] names = new String[found.size()];
@@ -599,21 +599,21 @@ public final class LauncherActivity extends Activity {
             names[i] = found.get(i)[0];
             if (found.get(i)[1].equalsIgnoreCase(current)) checked = i;
         }
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Language")
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(Tr.t("Language"))
                 .setSingleChoiceItems(names, checked, (dialog, which) -> {
                     String selected = found.get(which)[1];
                     if ("English".equalsIgnoreCase(selected)) selected = "English UK";
                     GameOptions.prefs(this).edit().putString(GameOptions.LANGUAGE, selected).apply();
                     dialog.dismiss(); refreshOptions();
-                }).setNegativeButton("Cancel", null).show();
+                }).setNegativeButton(Tr.t("Cancel"), null).show();
     }
 
     private void chooseOption(GameOptions.Option option) {
         String current = GameOptions.get(this, option.key);
         int checked = 0;
         for (int i = 0; i < option.values.length; i++) if (option.values[i].equals(current)) checked = i;
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(option.title)
-                .setSingleChoiceItems(option.labels, checked, (dialog, which) -> {
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(Tr.t(option.title))
+                .setSingleChoiceItems(Tr.all(option.labels), checked, (dialog, which) -> {
                     String val = option.values[which];
                     GameOptions.set(this, option.key, val);
                     if (GameOptions.TOUCH_SIZE.equals(option.key)) {
@@ -628,7 +628,7 @@ public final class LauncherActivity extends Activity {
                     }
                     saveCustomPreset();
                     dialog.dismiss(); refreshOptions();
-                }).setNegativeButton("Cancel", null).show();
+                }).setNegativeButton(Tr.t("Cancel"), null).show();
     }
 
     private String cheatCodesSummary() {
@@ -651,19 +651,19 @@ public final class LauncherActivity extends Activity {
             checked[i] = GameOptions.isCheatEnabled(this, c.id);
         }
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Cheat Codes")
+                .setTitle(Tr.t("Cheat Codes"))
                 .setMultiChoiceItems(items, checked, (dialog, which, isChecked) -> {
                     checked[which] = isChecked;
                     GameOptions.setCheatEnabled(this, GameOptions.CHEATS[which].id, isChecked);
                 })
-                .setPositiveButton("Done", (dialog, which) -> refreshOptions())
-                .setNeutralButton("Select All", (dialog, which) -> {
+                .setPositiveButton(Tr.t("Done"), (dialog, which) -> refreshOptions())
+                .setNeutralButton(Tr.t("Select All"), (dialog, which) -> {
                     for (int i = 0; i < n; i++) {
                         GameOptions.setCheatEnabled(this, GameOptions.CHEATS[i].id, true);
                     }
                     refreshOptions();
                 })
-                .setNegativeButton("Clear All", (dialog, which) -> {
+                .setNegativeButton(Tr.t("Clear All"), (dialog, which) -> {
                     for (int i = 0; i < n; i++) {
                         GameOptions.setCheatEnabled(this, GameOptions.CHEATS[i].id, false);
                     }
@@ -703,7 +703,7 @@ public final class LauncherActivity extends Activity {
         };
 
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("NFSU2 Extra Options (ExOpts Team)")
+                .setTitle(Tr.t("NFSU2 Extra Options (ExOpts Team)"))
                 .setMultiChoiceItems(features, checked, (dialog, which, isChecked) -> {
                     checked[which] = isChecked;
                     if (which == 0) {
@@ -714,8 +714,8 @@ public final class LauncherActivity extends Activity {
                     }
                     GameOptions.syncExtraOptionsIni(this);
                 })
-                .setPositiveButton("Done", (dialog, which) -> refreshOptions())
-                .setNeutralButton("Reset Defaults", (dialog, which) -> {
+                .setPositiveButton(Tr.t("Done"), (dialog, which) -> refreshOptions())
+                .setNeutralButton(Tr.t("Reset Defaults"), (dialog, which) -> {
                     GameOptions.setExtraOptionsEnabled(this, true);
                     GameOptions.resetExtraOptions(this);
                     GameOptions.syncExtraOptionsIni(this);
@@ -747,12 +747,12 @@ public final class LauncherActivity extends Activity {
         int pad = (int) (20 * getResources().getDisplayMetrics().density);
         box.setPadding(pad, pad / 2, pad, 0);
         box.addView(input);
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Online server")
-                .setMessage("Server for EA Nation and Free Roam multiplayer. Default: eahub.eu (Free Roam uses adhoc.eahub.eu). Custom servers use the exact host entered.")
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(Tr.t("Online server"))
+                .setMessage(Tr.t("Server for EA Nation and Free Roam multiplayer. Default: eahub.eu (Free Roam uses adhoc.eahub.eu). Custom servers use the exact host entered."))
                 .setView(box)
-                .setPositiveButton("Save", (dialog, which) -> {
+                .setPositiveButton(Tr.t("Save"), (dialog, which) -> {
                     String value = input.getText().toString().trim();
-                    if (!GameOptions.validServer(value)) { message("Online server", "\"" + value + "\" is not a valid server name."); return; }
+                    if (!GameOptions.validServer(value)) { message("Online server", Tr.f("\"%s\" is not a valid server name.", value)); return; }
                     GameOptions.prefs(this).edit().putString(GameOptions.ONLINE_SERVER, value).apply();
                     AdhocRoamClient.getInstance().resetServerStats();
                     refreshOptions();
@@ -760,89 +760,89 @@ public final class LauncherActivity extends Activity {
                         if (resumed) runOnUiThread(this::refreshOptions);
                     });
                 })
-                .setNeutralButton("Reset", (dialog, which) -> {
+                .setNeutralButton(Tr.t("Reset"), (dialog, which) -> {
                     GameOptions.prefs(this).edit().remove(GameOptions.ONLINE_SERVER).apply();
                     AdhocRoamClient.getInstance().resetServerStats();
                     refreshOptions();
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton(Tr.t("Cancel"), null).show();
     }
 
     private void chooseRoamRoom() {
         android.widget.EditText input = new android.widget.EditText(this);
         input.setSingleLine(true);
-        input.setHint("Leave empty for public room");
+        input.setHint(Tr.t("Leave empty for public room"));
         input.setText(GameOptions.roamRoom(this));
         input.setSelection(input.getText().length());
         android.widget.FrameLayout box = new android.widget.FrameLayout(this);
         int pad = (int) (20 * getResources().getDisplayMetrics().density);
         box.setPadding(pad, pad / 2, pad, 0);
         box.addView(input);
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Room Name")
-                .setMessage("Multiplayer room name. Leave empty for the main public world (default). Set a name to join a private room with friends.")
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(Tr.t("Room Name"))
+                .setMessage(Tr.t("Multiplayer room name. Leave empty for the main public world (default). Set a name to join a private room with friends."))
                 .setView(box)
-                .setPositiveButton("Save", (dialog, which) -> {
+                .setPositiveButton(Tr.t("Save"), (dialog, which) -> {
                     String value = input.getText().toString().trim();
                     GameOptions.setRoamRoom(this, value);
                     refreshOptions();
                 })
-                .setNeutralButton("Clear (Public)", (dialog, which) -> {
+                .setNeutralButton(Tr.t("Clear (Public)"), (dialog, which) -> {
                     GameOptions.setRoamRoom(this, "");
                     refreshOptions();
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton(Tr.t("Cancel"), null).show();
     }
 
     private void chooseRoamCrew() {
         android.widget.EditText input = new android.widget.EditText(this);
         input.setSingleLine(true);
-        input.setHint("Crew name (e.g. DRIFT, SPEED)");
+        input.setHint(Tr.t("Crew name (e.g. DRIFT, SPEED)"));
         input.setText(GameOptions.roamCrew(this));
         input.setSelection(input.getText().length());
         android.widget.FrameLayout box = new android.widget.FrameLayout(this);
         int pad = (int) (20 * getResources().getDisplayMetrics().density);
         box.setPadding(pad, pad / 2, pad, 0);
         box.addView(input);
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Crew Name")
-                .setMessage("Friends who type the same crew name always see each other in free roam, however far apart, with names and map arrows in the crew's colour. Up to 4 crews. Anyone who types the name joins.")
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(Tr.t("Crew Name"))
+                .setMessage(Tr.t("Friends who type the same crew name always see each other in free roam, however far apart, with names and map arrows in the crew's colour. Up to 4 crews. Anyone who types the name joins."))
                 .setView(box)
-                .setPositiveButton("Save", (dialog, which) -> {
+                .setPositiveButton(Tr.t("Save"), (dialog, which) -> {
                     String value = input.getText().toString().trim();
                     GameOptions.setRoamCrew(this, value);
                     refreshOptions();
                 })
-                .setNeutralButton("Clear", (dialog, which) -> {
+                .setNeutralButton(Tr.t("Clear"), (dialog, which) -> {
                     GameOptions.setRoamCrew(this, "");
                     refreshOptions();
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton(Tr.t("Cancel"), null).show();
     }
 
     private void chooseDriver() {
         List<GpuDrivers.Driver> drivers = GpuDrivers.list(this);
         String[] names = new String[drivers.size() + 1];
-        names[0] = "System default driver";
+        names[0] = Tr.t("System default driver");
         int selected = 0;
         for (int i = 0; i < drivers.size(); ++i) {
             names[i + 1] = drivers.get(i).name;
             if (drivers.get(i).id.equals(GpuDrivers.selectedId(this))) selected = i + 1;
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Vulkan Driver")
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(Tr.t("Vulkan Driver"))
                 .setSingleChoiceItems(names, selected, (dialog, which) -> {
                     GpuDrivers.select(this, which == 0 ? GpuDrivers.SYSTEM_DRIVER_ID : drivers.get(which - 1).id);
                     refreshOptions(); dialog.dismiss();
                 })
-                .setPositiveButton("Import ZIP", (dialog, which) -> startActivityForResult(
+                .setPositiveButton(Tr.t("Import ZIP"), (dialog, which) -> startActivityForResult(
                         new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),
                         REQUEST_DRIVER_ZIP));
         if (!drivers.isEmpty()) {
-            builder.setNeutralButton("Delete Custom Drivers", (dialog, which) -> {
+            builder.setNeutralButton(Tr.t("Delete Custom Drivers"), (dialog, which) -> {
                 GpuDrivers.clearAll(this);
                 refreshOptions();
                 message("Vulkan Driver", "All custom drivers removed. Using system default driver.");
             });
         }
-        builder.setNegativeButton("Back", null).show();
+        builder.setNegativeButton(Tr.t("Back"), null).show();
     }
 
 
@@ -856,7 +856,7 @@ public final class LauncherActivity extends Activity {
         } catch (Exception error) {
             play.setEnabled(true);
             playAfterProbe = false;
-            message("Driver Check", "Could not check driver: " + error.getMessage());
+            message("Driver Check", Tr.f("Could not check driver: %s", error.getMessage()));
         }
     }
 
@@ -873,7 +873,7 @@ public final class LauncherActivity extends Activity {
 
             StringBuilder text = new StringBuilder();
             if (failed) {
-                text.append("Could not use driver: ").append(gpu.optString("probeError", "error initializing graphics driver."));
+                text.append(Tr.t("Could not use driver: ")).append(Tr.t(gpu.optString("probeError", "error initializing graphics driver.")));
             } else {
                 String backend = gpu.optString("backend", "");
                 if (backend.isEmpty()) {
@@ -882,45 +882,45 @@ public final class LauncherActivity extends Activity {
                 boolean isGles = "opengl".equalsIgnoreCase(backend) || gpu.has("gles");
 
                 if (isGles) {
-                    text.append("Graphics API:\n• Direct3D 9 via OpenGL ES (")
+                    text.append(Tr.t("Graphics API:\n• Direct3D 9 via OpenGL ES ("))
                             .append(gpu.optString("gles", "3.0+")).append(")\n\n");
                 } else {
-                    text.append("Graphics API:\n• Direct3D 9 via Vulkan (")
+                    text.append(Tr.t("Graphics API:\n• Direct3D 9 via Vulkan ("))
                             .append(gpu.optString("vulkan", "1.1+")).append(")\n\n");
                 }
 
-                text.append("GPU Renderer:\n• ").append(gpu.optString("gpu", "Unknown GPU")).append("\n\n");
+                text.append(Tr.t("GPU Renderer:\n• ")).append(Tr.t(gpu.optString("gpu", "Unknown GPU"))).append("\n\n");
 
                 String driver = gpu.optString("driverName", "—").trim();
                 String driverInfo = gpu.optString("driverInfo", "").trim();
-                text.append("Driver:\n• ").append(driver);
+                text.append(Tr.t("Driver:\n• ")).append(driver);
                 if (!driverInfo.isEmpty() && !driverInfo.equalsIgnoreCase(driver)) {
                     text.append(" (").append(driverInfo).append(")");
                 }
                 text.append("\n\n");
 
                 GpuDrivers.Driver selected = GpuDrivers.selected(this);
-                String selectedLabel = selected == null ? "System default" : selected.name;
-                text.append("Active Driver Profile:\n• ").append(selectedLabel).append("\n\n");
+                String selectedLabel = selected == null ? Tr.t("System default") : selected.name;
+                text.append(Tr.t("Active Driver Profile:\n• ")).append(selectedLabel).append("\n\n");
 
-                text.append("Features & Compatibility:\n");
-                text.append("• BC Textures: ").append(gpu.optBoolean("bcTextures") ? "Hardware (GPU)" : "CPU emulated").append("\n");
+                text.append(Tr.t("Features & Compatibility:\n"));
+                text.append(Tr.t("• BC Textures: ")).append(Tr.t(gpu.optBoolean("bcTextures") ? "Hardware (GPU)" : "CPU emulated")).append("\n");
                 String missingVert = gpu.optString("vertexFormatsMissing");
                 if (!missingVert.isEmpty()) {
-                    text.append("• Unsupported vertex types: ").append(missingVert).append("\n");
+                    text.append(Tr.t("• Unsupported vertex types: ")).append(missingVert).append("\n");
                 }
-                text.append("• Status: ").append(gpu.optBoolean("compatible") ? "Compatible with NFSU2 Revived"
-                        : "Missing features: " + gpu.optJSONArray("missing"));
+                text.append(Tr.t("• Status: ")).append(gpu.optBoolean("compatible") ? Tr.t("Compatible with NFSU2 Revived")
+                        : Tr.f("Missing features: %s", gpu.optJSONArray("missing")));
             }
 
             new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Driver Check")
+                    .setTitle(Tr.t("Driver Check"))
                     .setMessage(text.toString())
-                    .setPositiveButton("OK", null)
-                    .setNeutralButton("Use system driver", (dialog, which) -> { GpuDrivers.select(this, GpuDrivers.SYSTEM_DRIVER_ID); refreshOptions(); })
-                    .setNegativeButton(wantedToPlay ? "Play anyway" : null, wantedToPlay ? (dialog, which) -> launch() : null)
+                    .setPositiveButton(Tr.t("OK"), null)
+                    .setNeutralButton(Tr.t("Use system driver"), (dialog, which) -> { GpuDrivers.select(this, GpuDrivers.SYSTEM_DRIVER_ID); refreshOptions(); })
+                    .setNegativeButton(wantedToPlay ? Tr.t("Play anyway") : null, wantedToPlay ? (dialog, which) -> launch() : null)
                     .show();
-        } catch (Exception error) { message("Driver Check", "Invalid diagnostic: " + error.getMessage()); }
+        } catch (Exception error) { message("Driver Check", Tr.f("Invalid diagnostic: %s", error.getMessage())); }
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
@@ -930,16 +930,16 @@ public final class LauncherActivity extends Activity {
                     : "{\"probeError\":\"Test was closed or cancelled.\",\"driverLoadFailed\":true}");
         } else if (requestCode == REQUEST_DRIVER_ZIP && resultCode == RESULT_OK && data != null && data.getData() != null) {
             Uri zip = data.getData();
-            status.setText("Importing Vulkan driver…");
+            status.setText(Tr.t("Importing Vulkan driver…"));
             worker.execute(() -> {
                 try {
                     GpuDrivers.Driver driver = GpuDrivers.importZip(this, zip);
                     main.post(() -> {
                         GpuDrivers.select(this, driver.id); refresh();
-                        status.setText("Driver imported: " + driver.name + ". Use Check driver to verify.");
+                        status.setText(Tr.f("Driver imported: %s. Use Check driver to verify.", driver.name));
                     });
                 } catch (Exception error) {
-                    main.post(() -> { refresh(); message("Vulkan Driver", "Could not import driver: " + error.getMessage()); });
+                    main.post(() -> { refresh(); message("Vulkan Driver", Tr.f("Could not import driver: %s", error.getMessage())); });
                 }
             });
         } else if (requestCode == REQUEST_CHOOSE_FOLDER && resultCode == RESULT_OK && data != null && data.getData() != null) {
@@ -967,17 +967,17 @@ public final class LauncherActivity extends Activity {
     }
 
     private void chooseUpdateChannel() {
-        String[] options = {"Stable", "Beta"};
+        String[] options = Tr.all(new String[] {"Stable", "Beta"});
         int current = ReleaseUpdates.CHANNEL_BETA.equalsIgnoreCase(ReleaseUpdates.getChannel(this)) ? 1 : 0;
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Update Channel")
+                .setTitle(Tr.t("Update Channel"))
                 .setSingleChoiceItems(options, current, (dialog, which) -> {
                     String selected = (which == 1) ? ReleaseUpdates.CHANNEL_BETA : ReleaseUpdates.CHANNEL_STABLE;
                     ReleaseUpdates.setChannel(this, selected);
                     dialog.dismiss();
                     refreshOptions();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Tr.t("Cancel"), null)
                 .show();
     }
 
@@ -989,12 +989,12 @@ public final class LauncherActivity extends Activity {
             checkingUpdates = false;
             if (isFinishing() || isDestroyed()) return;
             refreshOptions();
-            String channelName = updateChannelLabel();
+            String channelName = Tr.t(updateChannelLabel());
             if (result.error != null) { if (manual) message("Updates", result.error); return; }
             boolean isBeta = ReleaseUpdates.CHANNEL_BETA.equalsIgnoreCase(ReleaseUpdates.getChannel(this));
             if (!ReleaseVersion.isUpdateAvailable(result.tag, ReleaseUpdates.installed(this), isBeta, result.isPrerelease)) {
-                if (manual) message("Updates", "You have version " + ReleaseUpdates.installed(this)
-                        + " (" + channelName + " channel).\nThere is no newer version on GitHub.");
+                if (manual) message("Updates", Tr.f("You have version %s (%s channel).\nThere is no newer version on GitHub.",
+                        ReleaseUpdates.installed(this), channelName));
                 return;
             }
             android.content.SharedPreferences updates = ReleaseUpdates.prefs(this);
@@ -1002,22 +1002,22 @@ public final class LauncherActivity extends Activity {
                 if (result.tag.equals(updates.getString("skip_update_tag", ""))) return;
                 if (result.tag.equals(updateLaterTag)) return;
             }
-            String releaseType = result.isPrerelease ? "Pre-Release" : "Release";
+            String releaseType = Tr.t(result.isPrerelease ? "Pre-Release" : "Release");
             new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("New " + releaseType + " available: " + result.tag)
-                    .setMessage("Channel: " + channelName + "\n\nYou can download it from GitHub or keep playing with this version. Install the APK over "
-                            + "the current one to preserve your saves and settings.")
-                    .setPositiveButton("Update", (dialog, which) -> openUrl(Uri.parse(result.url)))
-                    .setNeutralButton("Don't show again", (dialog, which) ->
+                    .setTitle(Tr.f("New %s available: %s", releaseType, result.tag))
+                    .setMessage(Tr.f("Channel: %s\n\nYou can download it from GitHub or keep playing with this version. Install the APK over "
+                            + "the current one to preserve your saves and settings.", channelName))
+                    .setPositiveButton(Tr.t("Update"), (dialog, which) -> openUrl(Uri.parse(result.url)))
+                    .setNeutralButton(Tr.t("Don't show again"), (dialog, which) ->
                             updates.edit().putString("skip_update_tag", result.tag).apply())
-                    .setNegativeButton("Later", (dialog, which) -> updateLaterTag = result.tag)
+                    .setNegativeButton(Tr.t("Later"), (dialog, which) -> updateLaterTag = result.tag)
                     .show();
         });
     }
 
     /** Crash return to the launcher: write the ZIP without waiting for a tap. */
     private void autosaveDiagnostic(String crash) {
-        status.setText("Saving diagnostic ZIP…");
+        status.setText(Tr.t("Saving diagnostic ZIP…"));
         worker.execute(() -> {
             try {
                 File report = Diagnostics.createReport(this);
@@ -1026,23 +1026,23 @@ public final class LauncherActivity extends Activity {
                 Uri issue = Diagnostics.issueUri(this, crash, location);
                 main.post(() -> {
                     refresh();
-                    String msg = crash + ".\n\nDiagnostic ZIP saved to:\n• " + location;
+                    String msg = Tr.t(crash) + Tr.f(".\n\nDiagnostic ZIP saved to:\n• %s", location);
                     if (sdcardLoc != null) msg += "\n• " + sdcardLoc;
                     new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("The game crashed")
+                            .setTitle(Tr.t("The game crashed"))
                             .setMessage(msg)
-                            .setPositiveButton("Report on GitHub", (dialog, which) -> openUrl(issue))
-                            .setNegativeButton("OK", null)
+                            .setPositiveButton(Tr.t("Report on GitHub"), (dialog, which) -> openUrl(issue))
+                            .setNegativeButton(Tr.t("OK"), null)
                             .show();
                 });
             } catch (Exception error) {
                 main.post(() -> {
                     refresh();
                     new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("The game crashed")
-                            .setMessage(crash + ".\n\nCould not save the diagnostic ZIP: " + error.getMessage())
-                            .setPositiveButton("Report on GitHub", (dialog, which) -> prepareReport(crash))
-                            .setNegativeButton("OK", null)
+                            .setTitle(Tr.t("The game crashed"))
+                            .setMessage(Tr.t(crash) + Tr.f(".\n\nCould not save the diagnostic ZIP: %s", error.getMessage()))
+                            .setPositiveButton(Tr.t("Report on GitHub"), (dialog, which) -> prepareReport(crash))
+                            .setNegativeButton(Tr.t("OK"), null)
                             .show();
                 });
             }
@@ -1053,7 +1053,7 @@ public final class LauncherActivity extends Activity {
      * Builds the report ZIP, saves it to Download/NFSU2 and /sdcard/NFSU2, and opens a pre-filled GitHub issue.
      */
     private void prepareReport(String crash) {
-        status.setText("Preparing log…");
+        status.setText(Tr.t("Preparing log…"));
         worker.execute(() -> {
             try {
                 File report = Diagnostics.createReport(this);
@@ -1063,23 +1063,22 @@ public final class LauncherActivity extends Activity {
                 main.post(() -> {
                     refresh();
                     new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("Report on GitHub")
-                            .setMessage("The diagnostic log has been saved to:\n" + location
-                                    + "\nand /sdcard/NFSU2/" + report.getName()
+                            .setTitle(Tr.t("Report on GitHub"))
+                            .setMessage(Tr.f("The diagnostic log has been saved to:\n%s\nand /sdcard/NFSU2/%s"
                                     + "\n\nA GitHub issue will open on mininxd/NFSU2-Revived-Android with a pre-filled technical summary. Describe what happened and, "
-                                    + "if possible, attach that ZIP (GitHub does not allow attaching files automatically).")
-                            .setPositiveButton("Open GitHub", (dialog, which) -> openUrl(issue))
-                            .setNeutralButton("Save ZIP Only", null)
-                            .setNegativeButton("Cancel", null).show();
+                                    + "if possible, attach that ZIP (GitHub does not allow attaching files automatically).", location, report.getName()))
+                            .setPositiveButton(Tr.t("Open GitHub"), (dialog, which) -> openUrl(issue))
+                            .setNeutralButton(Tr.t("Save ZIP Only"), null)
+                            .setNegativeButton(Tr.t("Cancel"), null).show();
                 });
             } catch (Exception error) {
-                main.post(() -> { refresh(); message("Report an issue", "Could not prepare log: " + error.getMessage()); });
+                main.post(() -> { refresh(); message("Report an issue", Tr.f("Could not prepare log: %s", error.getMessage())); });
             }
         });
     }
 
     private void saveDiagnosticZip(String crash) {
-        status.setText("Saving diagnostic ZIP…");
+        status.setText(Tr.t("Saving diagnostic ZIP…"));
         worker.execute(() -> {
             try {
                 File report = Diagnostics.createReport(this);
@@ -1087,36 +1086,36 @@ public final class LauncherActivity extends Activity {
                 String sdcardLoc = Diagnostics.saveToSdcard(report);
                 main.post(() -> {
                     refresh();
-                    String msg = "Diagnostic ZIP successfully saved to:\n• " + location;
+                    String msg = Tr.f("Diagnostic ZIP successfully saved to:\n• %s", location);
                     if (sdcardLoc != null) msg += "\n• " + sdcardLoc;
-                    msg += "\n\nYou can attach or send this file for troubleshooting.";
+                    msg += Tr.t("\n\nYou can attach or send this file for troubleshooting.");
                     new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("Diagnostic Saved")
+                            .setTitle(Tr.t("Diagnostic Saved"))
                             .setMessage(msg)
-                            .setPositiveButton("OK", null)
+                            .setPositiveButton(Tr.t("OK"), null)
                             .show();
                 });
             } catch (Exception error) {
-                main.post(() -> { refresh(); message("Save Diagnostic", "Could not save diagnostic: " + error.getMessage()); });
+                main.post(() -> { refresh(); message("Save Diagnostic", Tr.f("Could not save diagnostic: %s", error.getMessage())); });
             }
         });
     }
 
     private void showReportDialog(String crash) {
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(crash != null ? "The game crashed" : "Diagnostics & Bug Report")
+                .setTitle(Tr.t(crash != null ? "The game crashed" : "Diagnostics & Bug Report"))
                 .setMessage(crash != null
-                        ? crash + "\n\nChoose an option below to report on GitHub or save the diagnostic ZIP file."
-                        : "Generate diagnostic logs, crash traces, and system specs to report an issue or save locally.")
-                .setPositiveButton("Report on GitHub", (dialog, which) -> prepareReport(crash))
-                .setNeutralButton("Save Diagnostic ZIP", (dialog, which) -> saveDiagnosticZip(crash))
-                .setNegativeButton("Cancel", null)
+                        ? Tr.t(crash) + Tr.t("\n\nChoose an option below to report on GitHub or save the diagnostic ZIP file.")
+                        : Tr.t("Generate diagnostic logs, crash traces, and system specs to report an issue or save locally."))
+                .setPositiveButton(Tr.t("Report on GitHub"), (dialog, which) -> prepareReport(crash))
+                .setNeutralButton(Tr.t("Save Diagnostic ZIP"), (dialog, which) -> saveDiagnosticZip(crash))
+                .setNegativeButton(Tr.t("Cancel"), null)
                 .show();
     }
 
     private void openUrl(Uri uri) {
         try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
-        catch (android.content.ActivityNotFoundException error) { message("GitHub", "No web browser found to open " + uri); }
+        catch (android.content.ActivityNotFoundException error) { message("GitHub", Tr.f("No web browser found to open %s", uri)); }
     }
 
     // ---- Launch ----------------------------------------------------------------------------------------
@@ -1176,7 +1175,7 @@ public final class LauncherActivity extends Activity {
 
     private Button presetButton(String title, String presetId) {
         Button b = new Button(this);
-        b.setText(title);
+        b.setText(Tr.t(title));
         b.setAllCaps(false);
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         b.setPadding(dp(2), 0, dp(2), 0);
@@ -1291,9 +1290,9 @@ public final class LauncherActivity extends Activity {
         layout.addView(browseBtn, btnLp);
 
         AlertDialog dialog = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Select Game Folder")
+                .setTitle(Tr.t("Select Game Folder"))
                 .setView(layout)
-                .setPositiveButton("Save", (d, which) -> {
+                .setPositiveButton(Tr.t("Save"), (d, which) -> {
                     String p = input.getText().toString().trim();
                     if (!p.isEmpty()) {
                         File f = resolveCustomPath(p, false);
@@ -1302,12 +1301,12 @@ public final class LauncherActivity extends Activity {
                         refresh();
                     }
                 })
-                .setNeutralButton("Reset Default", (d, which) -> {
+                .setNeutralButton(Tr.t("Reset Default"), (d, which) -> {
                     GameOptions.prefs(this).edit().remove(GameOptions.CUSTOM_GAME_DIR).commit();
                     sCustomGamePath = null;
                     refresh();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Tr.t("Cancel"), null)
                 .create();
 
         browseBtn.setOnClickListener(v -> {
@@ -1397,9 +1396,9 @@ public final class LauncherActivity extends Activity {
             currentDir[0] = dir;
             pathView.setText(dir.getAbsolutePath());
             boolean hasExe = isGameExecutable(dir);
-            exeBadge.setText(hasExe
+            exeBadge.setText(Tr.t(hasExe
                     ? "SPEED2.EXE found in this folder"
-                    : "Tap a folder to open it, or tap Use This Folder");
+                    : "Tap a folder to open it, or tap Use This Folder"));
             exeBadge.setTextColor(hasExe ? COLOR_OK : TEXT_MUTED);
 
             entryTargets.clear();
@@ -1409,7 +1408,7 @@ public final class LauncherActivity extends Activity {
             if (parent != null && parent.isDirectory() && parent.canRead()
                     && !"/".equals(dir.getAbsolutePath())) {
                 entryTargets.add(parent);
-                entryLabels.add("..  (Parent folder)");
+                entryLabels.add(Tr.t("..  (Parent folder)"));
             }
 
             File[] children = dir.listFiles();
@@ -1458,14 +1457,14 @@ public final class LauncherActivity extends Activity {
         reloadRef[0].run();
 
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Browse Game Folder")
+                .setTitle(Tr.t("Browse Game Folder"))
                 .setView(root)
-                .setPositiveButton("Use This Folder", (d, which) -> {
+                .setPositiveButton(Tr.t("Use This Folder"), (d, which) -> {
                     setCustomGameRoot(currentDir[0]);
                     refresh();
                 })
-                .setNeutralButton("System Picker", (d, which) -> launchFolderPicker())
-                .setNegativeButton("Cancel", null)
+                .setNeutralButton(Tr.t("System Picker"), (d, which) -> launchFolderPicker())
+                .setNegativeButton(Tr.t("Cancel"), null)
                 .show();
     }
 
@@ -1475,7 +1474,7 @@ public final class LauncherActivity extends Activity {
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             startActivityForResult(intent, REQUEST_CHOOSE_FOLDER);
         } catch (Exception e) {
-            message("Folder Picker", "Could not launch folder picker: " + e.getMessage());
+            message("Folder Picker", Tr.f("Could not launch folder picker: %s", e.getMessage()));
         }
     }
 
@@ -1851,7 +1850,7 @@ public final class LauncherActivity extends Activity {
         row.setClickable(true);
         row.setOnClickListener(v -> onClick.run());
         row.addView(label(title, 14, Color.WHITE, false), new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView current = label(value + "  ›", 13, ACCENT, true);
+        TextView current = label(Tr.t(value) + "  ›", 13, ACCENT, true);
         current.setGravity(Gravity.END);
         row.addView(current, new LinearLayout.LayoutParams(0, -2, 1f));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
@@ -1874,7 +1873,7 @@ public final class LauncherActivity extends Activity {
 
     private Button actionButton(String text, boolean primary) {
         Button b = new Button(this);
-        b.setText(text);
+        b.setText(Tr.t(text));
         b.setAllCaps(false);
         b.setTextColor(primary ? 0xFF0D1A04 : Color.WHITE);
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, primary ? 20 : 14);
@@ -1895,7 +1894,7 @@ public final class LauncherActivity extends Activity {
 
     private TextView label(String text, int sp, int color, boolean bold) {
         TextView t = new TextView(this);
-        t.setText(text);
+        t.setText(Tr.t(text));
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
         if (bold) {
@@ -1907,7 +1906,7 @@ public final class LauncherActivity extends Activity {
 
     private void message(String title, String text) {
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(title).setMessage(text).setPositiveButton("OK", null).show();
+                .setTitle(Tr.t(title)).setMessage(Tr.t(text)).setPositiveButton(Tr.t("OK"), null).show();
     }
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }

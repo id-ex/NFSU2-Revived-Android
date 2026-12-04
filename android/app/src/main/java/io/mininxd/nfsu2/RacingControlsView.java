@@ -808,7 +808,7 @@ final class RacingControlsView extends View {
                 drawToolbarButton(canvas, new RectF(cx - 205, ty + 50, cx - 75, ty + 88), "HIDE BUTTON", 0xE0282018, 0xAAFFB74D, 0xFFFFB74D);
             }
             drawToolbarButton(canvas, new RectF(cx - 65, ty + 50, cx + 65, ty + 88), "OPTIONS", 0xE0162534, 0xAA5AC8FA, 0xFF5AC8FA);
-            drawToolbarButton(canvas, new RectF(cx + 75, ty + 50, cx + 205, ty + 88), "OPACITY (" + Math.round(controlOpacity * 100) + "%)", 0xE0162534, 0xAA5AC8FA, 0xFF5AC8FA);
+            drawToolbarButton(canvas, new RectF(cx + 75, ty + 50, cx + 205, ty + 88), Tr.f("OPACITY (%d%%)", Math.round(controlOpacity * 100)), 0xE0162534, 0xAA5AC8FA, 0xFF5AC8FA);
         }
         canvas.restore();
 
@@ -1256,6 +1256,7 @@ final class RacingControlsView extends View {
     }
 
     private void drawToolbarButton(Canvas canvas, RectF area, String label, int bgCol, int strokeCol, int textCol) {
+        label = Tr.t(label);
         fill.setColor(bgCol);
         line.setColor(strokeCol);
         line.setStrokeWidth(1.5f);
@@ -1298,7 +1299,7 @@ final class RacingControlsView extends View {
         setEditing(false);
         layoutControls();
         invalidate();
-        Toast.makeText(getContext(), controlsHidden ? "Touch buttons hidden. Tap Settings at top right to restore." : "Touch buttons visible.", Toast.LENGTH_SHORT).show();
+        Toast.makeText(getContext(), Tr.t(controlsHidden ? "Touch buttons hidden. Tap Settings at top right to restore." : "Touch buttons visible."), Toast.LENGTH_SHORT).show();
     }
 
     private boolean editTouch(MotionEvent e) {
@@ -1446,13 +1447,13 @@ final class RacingControlsView extends View {
 
     private void chooseButtonSize() {
         String[] ids = {"auto", "80", "100", "125", "150", "175", "200"};
-        String[] labels = {"Auto (Responsive)", "80% (Compact)", "100% (Normal)", "125% (Large)", "150% (Extra Large)", "175% (Huge)", "200% (Max)"};
+        String[] labels = Tr.all(new String[] {"Auto (Responsive)", "80% (Compact)", "100% (Normal)", "125% (Large)", "150% (Extra Large)", "175% (Huge)", "200% (Max)"});
         String current = layouts.getString("control_size", "auto");
         int selectedIndex = 0;
         for (int i = 0; i < ids.length; i++) {
             if (ids[i].equals(current)) { selectedIndex = i; break; }
         }
-        new AlertDialog.Builder(getContext(), android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Touch Button Size")
+        new AlertDialog.Builder(getContext(), android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(Tr.t("Touch Button Size"))
                 .setSingleChoiceItems(labels, selectedIndex, (dialog, which) -> {
                     String chosen = ids[which];
                     layouts.edit().putString("control_size", chosen).apply();
@@ -1460,7 +1461,7 @@ final class RacingControlsView extends View {
                     hasMovedControl = true;
                     layoutControls();
                     dialog.dismiss();
-                }).setNegativeButton("Cancel", null).show();
+                }).setNegativeButton(Tr.t("Cancel"), null).show();
     }
 
     private void chooseButtonOpacity() {
@@ -1475,7 +1476,7 @@ final class RacingControlsView extends View {
         container.setPadding(padH, padV, padH, padV);
 
         TextView label = new TextView(ctx);
-        label.setText("Opacity: " + currentPct + "%");
+        label.setText(Tr.f("Opacity: %d%%", currentPct));
         label.setTextSize(16);
         label.setTextColor(Color.WHITE);
         label.setPadding(0, 0, 0, Math.round(12 * ctx.getResources().getDisplayMetrics().density));
@@ -1488,7 +1489,7 @@ final class RacingControlsView extends View {
             @Override
             public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
                 int pct = progress + 10;
-                label.setText("Opacity: " + pct + "%");
+                label.setText(Tr.f("Opacity: %d%%", pct));
                 controlOpacity = pct / 100.0f;
                 invalidate();
             }
@@ -1502,20 +1503,20 @@ final class RacingControlsView extends View {
         container.addView(seekBar);
 
         new AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Touch Button Opacity")
+                .setTitle(Tr.t("Touch Button Opacity"))
                 .setView(container)
-                .setPositiveButton("Apply", (d, w) -> {
+                .setPositiveButton(Tr.t("Apply"), (d, w) -> {
                     layouts.edit().putFloat("control_opacity", controlOpacity).apply();
                     hasMovedControl = true;
                     invalidate();
                 })
-                .setNeutralButton("Reset (100%)", (d, w) -> {
+                .setNeutralButton(Tr.t("Reset (100%)"), (d, w) -> {
                     controlOpacity = 1.0f;
                     layouts.edit().putFloat("control_opacity", 1.0f).apply();
                     hasMovedControl = true;
                     invalidate();
                 })
-                .setNegativeButton("Cancel", (d, w) -> {
+                .setNegativeButton(Tr.t("Cancel"), (d, w) -> {
                     controlOpacity = originalOpacity;
                     invalidate();
                 })
@@ -1528,19 +1529,19 @@ final class RacingControlsView extends View {
 
     private void showOptions() {
         String currentSize = layouts.getString("control_size", "auto");
-        String sizeLabel = currentSize.equals("auto") ? "Auto" : currentSize + "%";
+        String sizeLabel = currentSize.equals("auto") ? Tr.t("Auto") : currentSize + "%";
         Context ctx = getContext();
-        new AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Control Options")
+        new AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(Tr.t("Control Options"))
                 .setItems(new String[]{
-                        "Touch Button Size (" + sizeLabel + ")",
-                        "Touch Button Opacity (" + Math.round(controlOpacity * 100) + "%)",
-                        "Steering: Buttons / Thumb stick",
-                        "Tilt steering",
-                        "FPS limit",
-                        controlsHidden ? "Show Touch Buttons" : "Hide Touch Buttons",
-                        "Save layout preset",
-                        "Load layout preset",
-                        "Exit to Launcher"
+                        Tr.f("Touch Button Size (%s)", sizeLabel),
+                        Tr.f("Touch Button Opacity (%d%%)", Math.round(controlOpacity * 100)),
+                        Tr.t("Steering: Buttons / Thumb stick"),
+                        Tr.t("Tilt steering"),
+                        Tr.t("FPS limit"),
+                        Tr.t(controlsHidden ? "Show Touch Buttons" : "Hide Touch Buttons"),
+                        Tr.t("Save layout preset"),
+                        Tr.t("Load layout preset"),
+                        Tr.t("Exit to Launcher")
                 }, (dialog, which) -> {
                     if (which == 0) chooseButtonSize();
                     else if (which == 1) chooseButtonOpacity();
@@ -1552,50 +1553,50 @@ final class RacingControlsView extends View {
                     else if (which == 7) loadNamedLayout();
                     else if (which == 8) confirmExitToLauncher();
                 })
-                .setPositiveButton("Close", null)
-                .setNegativeButton("Exit to Launcher", (dialog, which) -> confirmExitToLauncher())
+                .setPositiveButton(Tr.t("Close"), null)
+                .setNegativeButton(Tr.t("Exit to Launcher"), (dialog, which) -> confirmExitToLauncher())
                 .show();
     }
 
     private void confirmExitToLauncher() {
         Context ctx = getContext();
         new AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Exit to Launcher")
-                .setMessage("Are you sure you want to exit to the launcher?")
-                .setPositiveButton("Exit", (dialog, which) -> {
+                .setTitle(Tr.t("Exit to Launcher"))
+                .setMessage(Tr.t("Are you sure you want to exit to the launcher?"))
+                .setPositiveButton(Tr.t("Exit"), (dialog, which) -> {
                     dialog.dismiss();
                     if (ctx instanceof Activity) {
                         ((Activity) ctx).finish();
                     }
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Tr.t("Cancel"), null)
                 .show();
     }
 
     private void chooseStyle() {
         String[] ids = {"classic", "stick"};
-        new AlertDialog.Builder(getContext(), android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Steering Mode")
-                .setSingleChoiceItems(new String[]{"Buttons (◀ ▶ arrows)", "Thumb stick (Analog stick)"},
+        new AlertDialog.Builder(getContext(), android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(Tr.t("Steering Mode"))
+                .setSingleChoiceItems(Tr.all(new String[]{"Buttons (◀ ▶ arrows)", "Thumb stick (Analog stick)"}),
                         style.equals("stick") ? 1 : 0, (dialog, which) -> {
                     style = ids[which];
                     layouts.edit().putString("style", style).apply();
                     hasMovedControl = true;
                     layoutControls();
                     dialog.dismiss();
-                }).setNegativeButton("Cancel", null).show();
+                }).setNegativeButton(Tr.t("Cancel"), null).show();
     }
 
     private void saveNamedLayout() {
         EditText name = new EditText(getContext());
         name.setSingleLine();
-        name.setHint("Layout name");
+        name.setHint(Tr.t("Layout name"));
         name.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(24)});
-        AlertDialog dialog = new AlertDialog.Builder(getContext(), android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Save " + (racing ? "driving" : "menu") + " layout")
-                .setView(name).setPositiveButton("Save", null).setNegativeButton("Cancel", null).create();
+        AlertDialog dialog = new AlertDialog.Builder(getContext(), android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(Tr.t(racing ? "Save driving layout" : "Save menu layout"))
+                .setView(name).setPositiveButton(Tr.t("Save"), null).setNegativeButton(Tr.t("Cancel"), null).create();
         dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String value = name.getText().toString().trim();
             if (value.isEmpty()) {
-                name.setError("Enter a name");
+                name.setError(Tr.t("Enter a name"));
                 return;
             }
             try {
@@ -1611,10 +1612,10 @@ final class RacingControlsView extends View {
                 }
                 layouts.edit().putString("preset." + (racing ? "race." : "menu.") + value, data.toString()).apply();
                 saveLayout();
-                Toast.makeText(getContext(), "Layout saved: " + value, Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), Tr.f("Layout saved: %s", value), Toast.LENGTH_SHORT).show();
                 dialog.dismiss();
             } catch (org.json.JSONException exception) {
-                name.setError("Could not save layout");
+                name.setError(Tr.t("Could not save layout"));
             }
         }));
         dialog.show();
@@ -1628,10 +1629,10 @@ final class RacingControlsView extends View {
         }
         java.util.Collections.sort(names);
         if (names.isEmpty()) {
-            Toast.makeText(getContext(), "No saved layouts for this mode yet", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), Tr.t("No saved layouts for this mode yet"), Toast.LENGTH_SHORT).show();
             return;
         }
-        new AlertDialog.Builder(getContext(), android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Load layout").setItems(names.toArray(new String[0]), (dialog, which) -> {
+        new AlertDialog.Builder(getContext(), android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(Tr.t("Load layout")).setItems(names.toArray(new String[0]), (dialog, which) -> {
             try {
                 JSONObject data = new JSONObject(layouts.getString(prefix + names.get(which), "{}"));
                 style = data.optString("style", "classic");
@@ -1653,9 +1654,9 @@ final class RacingControlsView extends View {
                 hasMovedControl = true;
                 layoutControls();
             } catch (org.json.JSONException exception) {
-                Toast.makeText(getContext(), "Could not load layout", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), Tr.t("Could not load layout"), Toast.LENGTH_SHORT).show();
             }
-        }).setNegativeButton("Cancel", null).show();
+        }).setNegativeButton(Tr.t("Cancel"), null).show();
     }
 
     // ---- Input -------------------------------------------------------------------------------------------
