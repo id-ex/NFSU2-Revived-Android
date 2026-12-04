@@ -221,5 +221,15 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cp artifacts/NFSU2.apk artifacts/NFSU2-Revived-${{ github.ref_name }}-arm64.apk
-          gh release upload ${{ github.ref_name }} artifacts/NFSU2-Revived-${{ github.ref_name }}-arm64.apk --clobber || \
-          gh release create ${{ github.ref_name }} artifacts/NFSU2-Revived-${{ github.ref_name }}-arm64.apk --title "NFSU2 Revived ${{ github.ref_name }}" --generate-notes
+          TAG=${{ github.ref_name }}
+          APK=artifacts/NFSU2-Revived-$TAG-arm64.apk
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            # Russian build of the upstream release with the same tag: same notes, same beta/stable channel.
+            PRE=""
+            case "$TAG" in *[Bb]eta*|*[Aa]lpha*|*[Rr][Cc]*|*[Pp]re*) PRE="--prerelease" ;; esac
+            { echo "Русская версия интерфейса. Оригинал: https://github.com/mininxd/NFSU2-Revived-Android/releases/tag/$TAG"; echo
+              gh release view "$TAG" -R mininxd/NFSU2-Revived-Android --json body -q .body 2>/dev/null || true; } > notes.md
+            gh release create "$TAG" "$APK" --title "NFSU2 Revived $TAG (RU)" --notes-file notes.md $PRE
+          fi

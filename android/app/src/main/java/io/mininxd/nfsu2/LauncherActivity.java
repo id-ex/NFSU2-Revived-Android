@@ -151,7 +151,7 @@ public final class LauncherActivity extends Activity {
                 .setPositiveButton(Tr.t("OK"), (d, which) -> ReleaseUpdates.whatsNewSeen(this))
                 .setNeutralButton(Tr.t("View on GitHub"), (d, which) -> {
                     ReleaseUpdates.whatsNewSeen(this);
-                    openUrl(Uri.parse("https://github.com/mininxd/NFSU2-Revived-Android/releases/tag/v" + Uri.encode(version)));
+                    openUrl(Uri.parse("https://github.com/id-ex/NFSU2-Revived-Android/releases/tag/v" + Uri.encode(version)));
                 })
                 .setOnCancelListener(d -> ReleaseUpdates.whatsNewSeen(this))
                 .show();

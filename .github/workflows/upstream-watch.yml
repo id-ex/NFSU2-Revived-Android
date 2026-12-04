@@ -1,0 +1,54 @@
+name: Watch upstream releases
+
+# Every few hours: new releases of mininxd/NFSU2-Revived-Android -> ntfy, so the
+# Russian build can be ported. Seen tags live in .github/upstream-seen.txt.
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Notify about new upstream releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          SEEN=.github/upstream-seen.txt
+          touch "$SEEN"
+          gh api 'repos/mininxd/NFSU2-Revived-Android/releases?per_page=15' \
+            --jq '.[] | select(.draft | not) | "\(.tag_name)\t\(.prerelease)"' > upstream.tsv
+          changed=0
+          while IFS=$'\t' read -r tag pre; do
+            grep -qxF "$tag" "$SEEN" && continue
+            channel=$([ "$pre" = "true" ] && echo "бета" || echo "стабильная")
+            if gh release view "$tag" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+              state="Русская сборка уже есть."
+            else
+              state="Нужно перенести перевод и собрать русскую версию."
+            fi
+            curl -fsS --retry 3 \
+              -H "Title: NFSU2 Revived $tag ($channel)" \
+              -H "Tags: racing_car" \
+              -H "Click: https://github.com/mininxd/NFSU2-Revived-Android/releases/tag/$tag" \
+              -d "У автора вышла новая версия $tag ($channel). $state" \
+              "https://ntfy.sh/$NTFY_TOPIC"
+            echo "$tag" >> "$SEEN"
+            changed=1
+          done < upstream.tsv
+          if [ "$changed" = 1 ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898732+github-actions[bot]@users.noreply.github.com"
+            git add "$SEEN"
+            git commit -m "Upstream releases seen"
+            git push
+          fi
